@@ -56,6 +56,13 @@ def test_arno_ultimate_button_values() -> None:
     }
 
 
+@pytest.mark.parametrize("value", [0, 0xFF])
+def test_arno_fan_command_accepts_byte_bounds(value: int) -> None:
+    """Both ends of a byte are valid."""
+    cmd = ArnoFanCommand(remote_id=value, button=value)
+    assert (cmd.remote_id, cmd.button) == (value, value)
+
+
 @pytest.mark.parametrize(
     ("kwargs", "message"),
     [
