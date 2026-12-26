@@ -1,0 +1,50 @@
+"""Tests for Arno ceiling fan RF command encoding."""
+
+import pytest
+
+from rf_protocols import ModulationType
+from rf_protocols.codes.arno.ultimate import ArnoUltimateButton
+from rf_protocols.commands.arno_fan import ArnoFanCommand
+
+_SYNC = 3807
+_PREAMBLE = [-914, 1035]
+_ONE = [-1370, 548]
+_ZERO = [-365, 1553]
+
+
+def test_arno_fan_command_rf_parameters() -> None:
+    """The fan uses 433.92 MHz OOK, with the frames already in the timings."""
+    cmd = ArnoFanCommand(remote_id=0xEF, button=0x55)
+    assert cmd.frequency == 433_920_000
+    assert cmd.modulation == ModulationType.OOK
+    assert cmd.repeat_count == 0
+
+
+def test_arno_fan_command_timings() -> None:
+    """A sync mark, then 12 frames of a preamble and 16 bits, MSB first."""
+    frame = _PREAMBLE * 8
+    for bit in "1110111101010101":  # remote 0xEF, light button 0x55
+        frame += _ONE if bit == "1" else _ZERO
+    frame[-1] += _SYNC
+
+    cmd = ArnoUltimateButton.LIGHT.to_command(remote_id=0xEF)
+
+    assert cmd.get_raw_timings() == [_SYNC, *frame * 12]
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"remote_id": -1, "button": 0}, "remote_id"),
+        ({"remote_id": 0x100, "button": 0}, "remote_id"),
+        ({"remote_id": 0, "button": -1}, "button"),
+        ({"remote_id": 0, "button": 0x100}, "button"),
+    ],
+)
+def test_arno_fan_command_rejects_invalid_parameters(
+    kwargs: dict[str, int],
+    message: str,
+) -> None:
+    """Constructor rejects values that don't fit in a byte."""
+    with pytest.raises(ValueError, match=message):
+        ArnoFanCommand(**kwargs)
