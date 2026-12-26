@@ -32,6 +32,19 @@ def test_arno_fan_command_timings() -> None:
     assert cmd.get_raw_timings() == [_SYNC, *frame * 12]
 
 
+def test_arno_ultimate_button_values() -> None:
+    """Each button keeps the byte the remote sends."""
+    assert {button.name: button.value for button in ArnoUltimateButton} == {
+        "DECREASE": 0xF0,
+        "DIRECTION": 0x33,
+        "INCREASE": 0x0F,
+        "LIGHT": 0x55,
+        "POWER": 0xAA,
+        "SLEEP": 0x66,
+        "TIMER": 0xCC,
+    }
+
+
 @pytest.mark.parametrize(
     ("kwargs", "message"),
     [

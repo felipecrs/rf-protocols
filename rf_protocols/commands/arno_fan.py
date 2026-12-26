@@ -1,10 +1,11 @@
 """Encoder for Arno ceiling fan RF remotes.
 
-433.92 MHz OOK. A press is a sync mark followed by the same frame repeated. A
-frame is 8 preamble pairs and then 16 bits, the first byte being the ID of the
-remote and the second the button. Preamble pairs and bits are a space followed
-by a mark: a long space and a short mark is a one, a short space and a long mark
-is a zero. The sync mark of the next frame is part of the mark of the last bit.
+433.92 MHz OOK, tried on an Arno Ultimate VX10 only. A press is a sync mark
+followed by the same frame repeated. A frame is 8 preamble pairs and then 16
+bits, the first byte being the ID of the remote and the second the button.
+Preamble pairs and bits are a space followed by a mark: a long space and a short
+mark is a one, a short space and a long mark is a zero. The sync mark of the next
+frame is part of the mark of the last bit.
 """
 
 from __future__ import annotations
