@@ -10,6 +10,7 @@ _SYNC = 3807
 _PREAMBLE = [-914, 1035]
 _ONE = [-1370, 548]
 _ZERO = [-365, 1553]
+_END_GAP = -12_881
 
 
 def test_arno_fan_command_rf_parameters() -> None:
@@ -32,7 +33,7 @@ def test_arno_fan_command_timings(
     button: ArnoUltimateButton,
     bits: str,
 ) -> None:
-    """A sync mark, then 12 frames of a preamble and 16 bits, MSB first."""
+    """A sync mark, 12 frames of a preamble and 16 bits MSB first, and a space."""
     frame = _PREAMBLE * 8
     for bit in bits:
         frame += _ONE if bit == "1" else _ZERO
@@ -40,7 +41,7 @@ def test_arno_fan_command_timings(
 
     cmd = button.to_command(remote_id=remote_id)
 
-    assert cmd.get_raw_timings() == [_SYNC, *frame * 12]
+    assert cmd.get_raw_timings() == [_SYNC, *frame * 12, _END_GAP]
 
 
 def test_arno_ultimate_button_values() -> None:

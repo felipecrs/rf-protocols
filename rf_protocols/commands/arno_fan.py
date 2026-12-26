@@ -1,7 +1,7 @@
 """Encoder for Arno ceiling fan RF remotes.
 
-433.92 MHz OOK, tried on an Arno Ultimate VX10 only. A press is a sync mark
-followed by the same frame repeated. A frame is 8 preamble pairs and then 16
+433.92 MHz OOK, tried on an Arno Ultimate VX10 only. A press is a sync mark, the
+same frame repeated, and a closing space. A frame is 8 preamble pairs and then 16
 bits, the first byte being the ID of the remote and the second the button.
 Preamble pairs and bits are a space followed by a mark: a long space and a short
 mark is a one, a short space and a long mark is a zero. The sync mark of the next
@@ -39,12 +39,14 @@ class ArnoFanCommand(RadioFrequencyCommand):
 
     @override
     def get_raw_timings(self) -> list[int]:
-        """Compute the sync mark and all the frames of the press.
+        """Compute the sync mark, all the frames and the closing space.
 
         The frames are part of the timings, so no transmitter adds a gap between
         them.
         """
         sync_us = 3807
+        # The length of the closing space the fan was tried with
+        end_gap_us = 12_881
         preamble = [-914, 1035]
         one = [-1370, 548]
         zero = [-365, 1553]
@@ -55,4 +57,4 @@ class ArnoFanCommand(RadioFrequencyCommand):
             frame += one if word >> shift & 1 else zero
         frame[-1] += sync_us
 
-        return [sync_us, *frame * _FRAME_COUNT]
+        return [sync_us, *frame * _FRAME_COUNT, -end_gap_us]
