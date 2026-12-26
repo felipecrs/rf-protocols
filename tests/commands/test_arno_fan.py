@@ -20,14 +20,25 @@ def test_arno_fan_command_rf_parameters() -> None:
     assert cmd.repeat_count == 0
 
 
-def test_arno_fan_command_timings() -> None:
+@pytest.mark.parametrize(
+    ("remote_id", "button", "bits"),
+    [
+        (0xEF, ArnoUltimateButton.LIGHT, "1110111101010101"),
+        (0xE7, ArnoUltimateButton.POWER, "1110011110101010"),
+    ],
+)
+def test_arno_fan_command_timings(
+    remote_id: int,
+    button: ArnoUltimateButton,
+    bits: str,
+) -> None:
     """A sync mark, then 12 frames of a preamble and 16 bits, MSB first."""
     frame = _PREAMBLE * 8
-    for bit in "1110111101010101":  # remote 0xEF, light button 0x55
+    for bit in bits:
         frame += _ONE if bit == "1" else _ZERO
     frame[-1] += _SYNC
 
-    cmd = ArnoUltimateButton.LIGHT.to_command(remote_id=0xEF)
+    cmd = button.to_command(remote_id=remote_id)
 
     assert cmd.get_raw_timings() == [_SYNC, *frame * 12]
 

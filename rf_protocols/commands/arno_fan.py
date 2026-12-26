@@ -15,8 +15,8 @@ from typing import override
 from . import ModulationType, RadioFrequencyCommand
 
 _FREQUENCY = 433_920_000
-# The remote sends 4 to 9 frames for a short press, and the fan counts a long
-# press once, so extra frames help a weak signal without toggling twice.
+# The fan counts a long press of the remote once, so extra frames are a margin for
+# a weak signal and don't toggle twice.
 _FRAME_COUNT = 12
 
 
